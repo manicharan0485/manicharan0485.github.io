@@ -59,6 +59,9 @@ nav.top a:hover { color: var(--fg); }
 .work-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; margin-bottom: 40px; }
 .work-intro header { margin-bottom: 0; }
 @media (max-width: 860px) { .work-intro { grid-template-columns: minmax(0, 1fr); } .portrait { max-width: 380px; } .portrait::before { inset: 14px -10px -10px 14px; } }
+.shot { margin: 0; }
+.shot img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 30px 60px -30px rgb(20 24 60 / .35); background: #fff; }
+.shot figcaption { color: var(--muted); font-size: 13px; margin-top: 10px; }
 .hero .lede { font-size: 18px; color: var(--muted); max-width: 34em; margin-top: 22px; }
 .hero .who-line { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
 .hero .who-line span { display: inline-flex; align-items: center; gap: 7px; }
@@ -268,7 +271,7 @@ footer { color: var(--muted); font-size: 13px; }
   <header class="site-head">
     <a class="logo" href="#top" aria-label="Manicharan Ravi, back to top">MR<span class="logo-glyph" aria-hidden="true">.</span></a>
     <nav id="site-menu" class="menu" aria-label="Sections">
-      <ul><li><a href="#work">Work</a></li><li><a href="#projects">Projects</a></li><li><a href="#studies">Studies</a></li><li><a href="#experience">Experience</a></li><li><a href="#education">Education</a></li><li><a href="#contact">Contact</a></li></ul>
+      <ul><li><a href="#work">Work</a></li><li><a href="#rag">AI project</a></li><li><a href="#projects">Projects</a></li><li><a href="#studies">Studies</a></li><li><a href="#experience">Experience</a></li><li><a href="#education">Education</a></li><li><a href="#contact">Contact</a></li></ul>
       <div class="switch" role="group" aria-label="Profile version"><a href="index.html">IT Specialist</a><a href="software-engineer.html" aria-current="page">Software &amp; Cloud Engineer</a></div>
     </nav>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><span class="sr">Open menu</span><svg viewBox="0 0 20 20" aria-hidden="true"><path class="l1" d="M3 5h14"/><path class="l2" d="M3 10h14"/><path class="l3" d="M3 15h14"/></svg></button>
@@ -331,6 +334,32 @@ footer { color: var(--muted); font-size: 13px; }
     </div>
   </section>
 
+  <section id="rag">
+    <div class="work-intro">
+    <header>
+      <div class="eyebrow">AI project</div>
+      <h2>IT Helpdesk Assistant: answers from the runbooks, or says it doesn't know</h2>
+      <p>A retrieval-augmented assistant for a fictional company (Contoso). Employees ask in a chat page. It answers only from eight internal runbooks, shows which sections it used, and refuses when they don't cover the question. For "why is my laptop blocked?" it can look up the employee's own Intune device status through a tool. The runbooks and device data are fictional, so the project can be public.</p>
+    </header>
+    <figure class="shot">
+      <img src="assets/helpdesk-rag/demo.png" width="460" height="485" loading="lazy" alt="Chat page showing a device question answered from the runbook with sources, an out-of-scope question answered with I don't know, and a refused lookup of another person's laptop.">
+      <figcaption>Three real turns: a device lookup for the signed-in user, an out-of-scope question, and a refused lookup of someone else's laptop.</figcaption>
+    </figure>
+    </div>
+    <div class="case">
+      <div class="decision"><span class="tag">Measure, don't guess</span><h3>The threshold came from test data</h3><p>The "I don't know" score threshold was chosen from 42 test questions. A separate hold-out set showed that no single score separates covered from uncovered questions: the score guardrail blocked none of 8 out-of-scope questions there, and the model's own refusal caught all 8. I recorded that instead of hiding it.</p></div>
+      <div class="decision"><span class="tag">Security in code</span><h3>The model cannot read someone else's device</h3><p>The tool only works for the signed-in user, and that check is code, not a prompt rule. Asking about a colleague's laptop, including a prompt-injection attempt, is refused, logged and answered with a fixed message (2 of 2 test attempts). The user picker is a demo stand-in; production would take identity from SSO.</p></div>
+      <div class="decision"><span class="tag">Fix the cause</span><h3>A wrong citation, traced and repaired</h3><p>An answer cited the wrong runbook. I traced it to the example in my own prompt, tested a reworded prompt (no better, I rejected it), and now repair citations in code so only files that were actually retrieved can be cited.</p></div>
+      <div class="decision"><span class="tag">Honest numbers</span><h3>Right runbook in the top 3: 100%, with caveats</h3><p>On 20 answerable questions plus a 10-question hold-out, the right runbook was always in the top 3. The questions were written by me, each run once on a small local model, and the README lists the limits. CI runs lint, 101 tests, the frontend build and a retrieval-quality gate on every pull request.</p></div>
+    </div>
+    <div class="demo">
+      <div><strong>Stack</strong>Python, FastAPI, PostgreSQL with pgvector, Ollama (llama3.2), React and TypeScript.</div>
+      <div><strong>Run it</strong>docker compose up --build, then open the page.</div>
+      <div><strong>Models</strong>Local by default. Claude API supported but not yet verified live.</div>
+      <div><strong>Code</strong><a href="https://github.com/manicharan0485/helpdesk-rag">github.com/manicharan0485/helpdesk-rag</a></div>
+    </div>
+  </section>
+
   <section id="projects">
     <header>
       <div class="eyebrow">GitHub projects</div>
@@ -338,6 +367,13 @@ footer { color: var(--muted); font-size: 13px; }
       <p>Cloud security, infrastructure as code, automation and full stack work from my public GitHub. Each card links to the repository.</p>
     </header>
     <div class="repos">
+      <article class="repo">
+        <div class="repo-path mono"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.07 1.05A2.5 2.5 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71A2.5 2.5 0 0 1 4.5 9h8z"/></svg>manicharan0485/helpdesk-rag</div>
+        <h3>IT Helpdesk Assistant (RAG)</h3>
+        <p>A chat assistant that answers from internal IT runbooks, cites the sections it used and says "I don't know" when they don't cover the question. It can also look up the signed-in employee's own Intune device status through a tool, with the access check in code and every call logged. Demo data is fictional.</p>
+        <div class="repo-tags"><span>Python</span><span>FastAPI</span><span>pgvector</span><span>Ollama</span><span>React</span><span>TypeScript</span><span>Docker</span></div>
+        <div class="repo-foot"><span class="lang"><i style="background:#3572A5"></i>Python</span><a href="https://github.com/manicharan0485/helpdesk-rag">View on GitHub →</a></div>
+      </article>
       <article class="repo">
         <div class="repo-path mono"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.07 1.05A2.5 2.5 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71A2.5 2.5 0 0 1 4.5 9h8z"/></svg>manicharan0485/cloud-security-lab</div>
         <h3>Cloud Security Lab</h3>
