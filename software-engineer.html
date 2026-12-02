@@ -28,7 +28,7 @@
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--body); }
-.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 24px; padding-block: 28px 64px; display: grid; gap: 88px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 24px; padding-block: 88px 64px; display: grid; gap: 88px; }
 h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
 p { margin: 0; }
 a { color: var(--accent); }
@@ -62,6 +62,14 @@ nav.top a:hover { color: var(--fg); }
 .shot { margin: 0; }
 .shot img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 30px 60px -30px rgb(20 24 60 / .35); background: #fff; }
 .shot figcaption { color: var(--muted); font-size: 13px; margin-top: 10px; }
+.shot-scroll a { display: block; }
+.mob-hint { display: none; }
+/* On phones the screenshot would shrink until its text is unreadable, so keep it at its readable size and let it scroll sideways. */
+@media (max-width: 600px) {
+  .shot-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
+  .shot-scroll img { width: 460px; max-width: none; }
+  .mob-hint { display: inline; }
+}
 .hero .lede { font-size: 18px; color: var(--muted); max-width: 34em; margin-top: 22px; }
 .hero .who-line { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
 .hero .who-line span { display: inline-flex; align-items: center; gap: 7px; }
@@ -107,6 +115,8 @@ section header p { color: var(--muted); }
 .demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 18px; }
 .demo div { border-left: 2px solid var(--line); padding-left: 14px; font-size: 14px; color: var(--muted); }
 .demo strong { display: block; color: var(--fg); font-weight: 500; }
+.demo div { min-width: 0; }
+.demo a { overflow-wrap: anywhere; }
 
 .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .principles div { display: grid; gap: 8px; border-top: 2px solid var(--fg); padding-top: 16px; align-content: start; }
@@ -222,8 +232,9 @@ footer { color: var(--muted); font-size: 13px; }
 @media (prefers-reduced-motion: no-preference) { .mini { transition: transform .4s ease; } .mini:hover { transform: rotate(0); } }
 
 /* header, menu, logo, footer */
-.site-head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 12px; margin-block: -12px; background: rgb(255 255 255 / .94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; }
+.site-head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; width: 100%; background: rgb(255 255 255 / .94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; }
 .site-head.scrolled { border-bottom-color: var(--line); }
+.head-in { position: relative; max-width: 1080px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .logo { display: inline-flex; align-items: center; font-family: var(--mono); font-weight: 500; font-size: 22px; letter-spacing: 0; line-height: 1; color: var(--fg); text-decoration: none; white-space: pre; min-width: 4.4ch; }
 .logo .lt { color: var(--fg); }
 .logo-glyph { color: var(--accent); }
@@ -243,7 +254,7 @@ footer { color: var(--muted); font-size: 13px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 860px) {
   .menu-btn { display: grid; }
-  .menu { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; gap: 16px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -20px rgb(20 24 60 / .35); }
+  .menu { display: none; position: absolute; left: 24px; right: 24px; top: 100%; flex-direction: column; align-items: stretch; gap: 16px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -20px rgb(20 24 60 / .35); }
   .menu.open { display: flex; }
   .menu ul { flex-direction: column; gap: 0; font-size: 16px; }
   .menu ul a { display: block; padding: 11px 4px; border-bottom: 1px solid var(--line); color: var(--fg); }
@@ -251,6 +262,8 @@ footer { color: var(--muted); font-size: 13px; }
   .menu .switch { align-self: stretch; justify-content: stretch; }
   .menu .switch a { flex: 1; text-align: center; }
 }
+/* the page content gets a 16px side margin at this width (see .wrap), so the header and its menu follow it */
+@media (max-width: 860px) { .head-in { padding-inline: 16px; } .menu { left: 16px; right: 16px; } }
 .site-foot { border-top: 1px solid var(--line); padding-top: 40px; display: grid; gap: 32px; }
 .foot-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 32px; }
 .foot-brand { display: grid; gap: 10px; align-content: start; }
@@ -267,16 +280,18 @@ footer { color: var(--muted); font-size: 13px; }
 </head>
 <body>
 
-<div class="wrap" id="top">
-  <header class="site-head">
+<header class="site-head" id="top">
+  <div class="head-in">
     <a class="logo" href="#top" aria-label="Manicharan Ravi, back to top">MR<span class="logo-glyph" aria-hidden="true">.</span></a>
     <nav id="site-menu" class="menu" aria-label="Sections">
       <ul><li><a href="#work">Work</a></li><li><a href="#rag">AI project</a></li><li><a href="#projects">Projects</a></li><li><a href="#studies">Studies</a></li><li><a href="#experience">Experience</a></li><li><a href="#education">Education</a></li><li><a href="#contact">Contact</a></li></ul>
       <div class="switch" role="group" aria-label="Profile version"><a href="index.html">IT Specialist</a><a href="software-engineer.html" aria-current="page">Software &amp; Cloud Engineer</a></div>
     </nav>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><span class="sr">Open menu</span><svg viewBox="0 0 20 20" aria-hidden="true"><path class="l1" d="M3 5h14"/><path class="l2" d="M3 10h14"/><path class="l3" d="M3 15h14"/></svg></button>
-  </header>
+  </div>
+</header>
 
+<div class="wrap">
   <div class="hero">
     <figure class="portrait">
       <img src="manicharan.webp" alt="Portrait of Manicharan Ravi" width="2000" height="1600">
@@ -342,8 +357,8 @@ footer { color: var(--muted); font-size: 13px; }
       <p>A retrieval-augmented assistant for a fictional company (Contoso). Employees ask in a chat page. It answers only from eight internal runbooks, shows which sections it used, and refuses when they don't cover the question. For "why is my laptop blocked?" it can look up the employee's own Intune device status through a tool. The runbooks and device data are fictional, so the project can be public.</p>
     </header>
     <figure class="shot">
-      <img src="assets/helpdesk-rag/demo.png" width="460" height="485" loading="lazy" alt="Chat page showing a device question answered from the runbook with sources, an out-of-scope question answered with I don't know, and a refused lookup of another person's laptop.">
-      <figcaption>Three real turns: a device lookup for the signed-in user, an out-of-scope question, and a refused lookup of someone else's laptop.</figcaption>
+      <div class="shot-scroll"><a href="assets/helpdesk-rag/demo.png" target="_blank" rel="noopener"><img src="assets/helpdesk-rag/demo.png" width="460" height="485" loading="lazy" alt="Chat page showing a device question answered from the runbook with sources, an out-of-scope question answered with I don't know, and a refused lookup of another person's laptop."></a></div>
+      <figcaption>Three real turns: a device lookup for the signed-in user, an out-of-scope question, and a refused lookup of someone else's laptop.<span class="mob-hint"> Swipe the image sideways to read it, or tap it to open full size.</span></figcaption>
     </figure>
     </div>
     <div class="case">
